@@ -57,8 +57,8 @@ Per preparare un laboratorio scollegato da Internet:
 2. Scaricare il file `.gguf` del modello scelto (es. `qwen2.5-coder-7b-instruct-q4_k_m.gguf`).
 3. Compilare il bundle statico di **StudIA Tutor Maieutico**:
    ```bash
-   git clone <url-repo-istituto>/tutor-maieutico.git
-   cd tutor-maieutico
+   git clone <url-repo-istituto>/studia.git
+   cd studia
    npm install
    npm run build
    ```
@@ -66,7 +66,7 @@ Per preparare un laboratorio scollegato da Internet:
 4. Copiare su una chiavetta USB di servizio o sulla cartella condivisa del server di laboratorio:
    - l'installer di LM Studio;
    - il file `.gguf` del modello;
-   - la cartella compilata `dist/` (rinominata ad es. `tutor-maieutico-web/`).
+   - la cartella compilata `dist/` (rinominata ad es. `studia-web/`).
 
 ### Passo 2 — Sulle postazioni del laboratorio (offline)
 1. Installare LM Studio (se si usa la **modalità Standalone Loopback**) o installarlo solo sul nodo server d'aula (se si usa la **modalità endpoint LAN**).
