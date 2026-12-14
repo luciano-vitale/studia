@@ -1,0 +1,41 @@
+name: Notifica quadro di attività flowgica.it
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - '*'
+  release:
+    types: [published, edited, deleted]
+  issues:
+    types: [opened, closed, reopened, labeled, unlabeled]
+  pull_request:
+    types: [opened, closed, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify-flowgica-portal-stats
+  cancel-in-progress: true
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invia repository_dispatch a flowgica-portal
+        env:
+          PORTAL_DISPATCH_PAT: ${{ secrets.PORTAL_DISPATCH_PAT }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PORTAL_DISPATCH_PAT:-}" ]]; then
+            echo "PORTAL_DISPATCH_PAT non configurato: salto la notifica."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${PORTAL_DISPATCH_PAT}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/luciano-vitale/flowgica-portal/dispatches" \
+            -d '{"event_type":"github-stats-updated"}'
