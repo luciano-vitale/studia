@@ -1170,13 +1170,13 @@ describe('WorkspaceUI', () => {
     // L'invio viene bloccato: il testo resta nel compositore maieutico e NON contamina il pre-impegno laterale
     expect(completeChatSpy).not.toHaveBeenCalled();
     expect(preCommitmentInput.value).toBe('');
-    expect(followupInput.value).toContain('Luciano Vitale');
+    expect(followupInput.value).toContain('Mario Rossi');
 
     // Lo studente aziona la sanitizzazione assistita e poi invia dal compositore maieutico
     const sanitizeBtn = root.querySelector<HTMLButtonElement>('[data-testid="sanitize-assisted-btn"]')!;
     sanitizeBtn.click();
 
-    expect(followupInput.value).not.toContain('Luciano Vitale');
+    expect(followupInput.value).not.toContain('Mario Rossi');
     expect(followupInput.value).toContain('[DATO RIMOSSO]');
     expect(preCommitmentInput.value).toBe('');
 
