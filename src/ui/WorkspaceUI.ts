@@ -11,6 +11,12 @@ import {
   type AupDidacticLevel,
 } from '../domain/AntiSolutionGuardrail';
 import { escapeHtml, setRenderedMarkdown } from './markdownRenderer';
+import {
+  computeNextThemeState,
+  resolveThemeState,
+  type EffectiveTheme,
+  type ThemeOverride,
+} from './themeState';
 
 const STAGE_DIGIT_PATHS: Record<MaieuticStage, string> = {
   1: '<path d="M10.25 9 12 7.25v9.5"/><path d="M9.75 16.75h4.5"/>',
@@ -23,12 +29,20 @@ function renderStageBadgeIcon(stage: MaieuticStage): string {
   return `<svg class="tm-stage-badge-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/>${STAGE_DIGIT_PATHS[stage]}</svg>`;
 }
 
+function renderFlowgicaMark(idPrefix: string, size: number, testId: string): string {
+  const gBridge = `${idPrefix}-bridge`;
+  const gPurple = `${idPrefix}-purple`;
+  const gMint = `${idPrefix}-mint`;
+  const gPulse = `${idPrefix}-pulse`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" class="tm-flowgica-mark" data-testid="${testId}" aria-hidden="true" focusable="false"><defs><linearGradient id="${gBridge}" x1="14" y1="54" x2="50" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3B82F6"/><stop offset="30%" stop-color="#5B7CFA"/><stop offset="52%" stop-color="#D9468F"/><stop offset="76%" stop-color="#FF6B4A"/><stop offset="100%" stop-color="#FF9642"/></linearGradient><radialGradient id="${gPurple}" cx="0.35" cy="0.3" r="0.75"><stop offset="0%" stop-color="#C490FF"/><stop offset="60%" stop-color="#9B6BFF"/><stop offset="100%" stop-color="#7C3AED"/></radialGradient><radialGradient id="${gMint}" cx="0.35" cy="0.3" r="0.75"><stop offset="0%" stop-color="#5EEAD4"/><stop offset="55%" stop-color="#2BD4A5"/><stop offset="100%" stop-color="#0D9488"/></radialGradient><linearGradient id="${gPulse}" x1="18" y1="48" x2="46" y2="16" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#93C5FD" stop-opacity="0"/><stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="100%" stop-color="#FDBA74" stop-opacity="0"/></linearGradient></defs><g class="tm-flowgica-mark-group"><path class="tm-flowgica-mark-bridge" d="M 19.5 36.04 C 26.27 35.33 33.27 25.91 32.3 18.98 A 11.2 11.2 0 1 1 44.56 28.56 C 37.6 29.29 30.16 38.37 31.11 45.1 A 10.6 10.6 0 1 1 19.5 36.04 Z" fill="url(#${gBridge})"/><path class="tm-flowgica-mark-flow" d="M 20.6 46.6 L 43.4 17.4" pathLength="100" stroke="url(#${gPulse})" stroke-width="3.2" stroke-linecap="round"/><circle class="tm-flowgica-mark-sat tm-flowgica-mark-sat-a" cx="19.71" cy="22.4" r="8.2" fill="url(#${gPurple})"/><circle class="tm-flowgica-mark-sat tm-flowgica-mark-sat-b" cx="44.29" cy="41.6" r="8.2" fill="url(#${gMint})"/></g></svg>`;
+}
+
 const ICONS = {
   brandSparkles: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>`,
   sidebarLeft: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/></svg>`,
   bottombarInfo: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M3 15h18"/><path d="M12 6.5v.01"/><path d="M12 9.5v3"/></svg>`,
-  sunLight: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
-  moonDark: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  sunLight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/></svg>`,
+  moonDark: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
   shieldInfo: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
   plugConnect: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
   settingsGear: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
@@ -100,18 +114,23 @@ export async function mountWorkspaceUI(
   container: HTMLElement,
   engine: MaieuticSessionEngine
 ): Promise<void> {
-  let currentTheme: 'dark' | 'light' = 'light';
+  const darkMediaQuery =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+  const getSystemTheme = (): EffectiveTheme => (darkMediaQuery?.matches ? 'dark' : 'light');
+  let themeOverride: ThemeOverride = null;
   let isSidebarOpen = true;
   let isTopbarOpen = false;
   let isConnectionPanelOpen = false;
-  document.documentElement.dataset.theme = currentTheme;
 
   container.innerHTML = `
     <div class="tm-shell">
       <header class="tm-header" role="banner">
         <div class="tm-navbar">
           <div class="tm-brand">
-            <h1 class="tm-title">Stud<span class="tm-brand-i">I</span><span class="tm-brand-a">A</span></h1>
+            ${renderFlowgicaMark('fg-hdr', 28, 'flowgica-mark')}
+            <h1 class="tm-title">Stud<span class="tm-brand-ia"><span class="tm-brand-i">I</span><span class="tm-brand-a">A</span></span></h1>
             <span class="tm-subtitle">
               <span class="tm-subtitle-separator">· </span>
               <span class="tm-subtitle-motto">Impara ragionando!</span>
@@ -144,15 +163,6 @@ export async function mountWorkspaceUI(
             <button
               type="button"
               class="tm-icon-btn"
-              data-testid="theme-toggle-btn"
-              data-tooltip="Passa al tema scuro"
-              aria-label="Cambia tema tra chiaro e scuro"
-            >
-              <span class="tm-theme-icon">${ICONS.moonDark}</span>
-            </button>
-            <button
-              type="button"
-              class="tm-icon-btn"
               data-testid="new-session-btn"
               data-tooltip="Nuova sessione"
               aria-label="Nuova sessione"
@@ -169,6 +179,18 @@ export async function mountWorkspaceUI(
               aria-expanded="false"
             >
               ${ICONS.settingsGear}
+            </button>
+            <span class="tm-toolbar-divider" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="tm-theme-toggle"
+              data-testid="theme-toggle-btn"
+              data-tooltip="Passa al tema scuro"
+            >
+              <span class="tm-sr-only tm-theme-label-to-dark">Passa al tema scuro</span>
+              <span class="tm-sr-only tm-theme-label-to-light">Passa al tema chiaro</span>
+              <span class="tm-theme-slot tm-theme-slot-moon" aria-hidden="true">${ICONS.moonDark}</span>
+              <span class="tm-theme-slot tm-theme-slot-sun" aria-hidden="true">${ICONS.sunLight}</span>
             </button>
           </div>
         </div>
@@ -670,7 +692,6 @@ export async function mountWorkspaceUI(
   const themeToggleBtn = container.querySelector<HTMLButtonElement>(
     '[data-testid="theme-toggle-btn"]'
   )!;
-  const themeIconEl = themeToggleBtn.querySelector<HTMLElement>('.tm-theme-icon')!;
 
   const badgeEl = container.querySelector<HTMLElement>('[data-testid="connection-status-badge"]')!;
   const badgeTextEl = badgeEl.querySelector<HTMLElement>('.tm-status-text')!;
@@ -1018,15 +1039,35 @@ export async function mountWorkspaceUI(
     setConnectionPanelOpen(!isConnectionPanelOpen);
   });
 
-  themeToggleBtn.addEventListener('click', () => {
-    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = currentTheme;
-    themeIconEl.innerHTML = currentTheme === 'dark' ? ICONS.sunLight : ICONS.moonDark;
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+
+  function applyThemeState(): void {
+    const state = resolveThemeState(themeOverride, getSystemTheme());
+    document.documentElement.dataset.theme = state.effective;
+    if (colorSchemeMeta) {
+      colorSchemeMeta.setAttribute('content', state.metaContent);
+    }
+    themeToggleBtn.dataset.activeTheme = state.effective;
     themeToggleBtn.setAttribute(
       'data-tooltip',
-      currentTheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'
+      state.effective === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'
     );
+  }
+
+  applyThemeState();
+
+  themeToggleBtn.addEventListener('click', () => {
+    const next = computeNextThemeState(themeOverride, getSystemTheme());
+    themeOverride = next.override;
+    applyThemeState();
   });
+
+  if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
+    darkMediaQuery.addEventListener('change', () => {
+      // Non rimuove mai un override manuale in RAM: aggiorna lo stato solo in modalità sistema.
+      applyThemeState();
+    });
+  }
 
   function showFeedback(message: string | null): void {
     if (!message) {
@@ -1482,6 +1523,8 @@ export async function mountWorkspaceUI(
     if (snapshot.turns.length === 0) {
       dialogueList.innerHTML = `
         <div class="tm-empty-state">
+          <div class="tm-empty-mark">${renderFlowgicaMark('fg-empty', 36, 'empty-flowgica-mark')}</div>
+          <p class="tm-empty-kicker">Sessione maieutica · zero-data</p>
           <p class="tm-empty-title">Come posso aiutarti a ragionare oggi?</p>
           <p class="tm-empty-dialogue">
             Inserisci il tuo tentativo e compila il <strong>pre-impegno cognitivo</strong> nella barra laterale per iniziare.

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fg-bridge" x1="14" y1="54" x2="50" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="30%" stop-color="#5B7CFA"/>
+      <stop offset="52%" stop-color="#D9468F"/>
+      <stop offset="76%" stop-color="#FF6B4A"/>
+      <stop offset="100%" stop-color="#FF9642"/>
+    </linearGradient>
+    <radialGradient id="fg-purple" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0%" stop-color="#C490FF"/>
+      <stop offset="60%" stop-color="#9B6BFF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </radialGradient>
+    <radialGradient id="fg-mint" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="55%" stop-color="#2BD4A5"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </radialGradient>
+  </defs>
+  <path d="M 19.5 36.04 C 26.27 35.33 33.27 25.91 32.3 18.98 A 11.2 11.2 0 1 1 44.56 28.56 C 37.6 29.29 30.16 38.37 31.11 45.1 A 10.6 10.6 0 1 1 19.5 36.04 Z" fill="url(#fg-bridge)"/>
+  <circle cx="19.71" cy="22.4" r="8.2" fill="url(#fg-purple)"/>
+  <circle cx="44.29" cy="41.6" r="8.2" fill="url(#fg-mint)"/>
+</svg>

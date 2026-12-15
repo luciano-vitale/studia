@@ -278,7 +278,7 @@ describe('WorkspaceUI', () => {
     expect(tutorTurnElBefore.querySelector('[data-testid="copy-turn-btn"]')).not.toBeNull();
   });
 
-  test('razionalizza la UI con StudIA come titolo, Impara ragionando! come sottotitolo sulla stessa riga, tutte le 5 icone a destra e pannello di connessione verticale', async () => {
+  test('razionalizza la UI con simbolo a nodi Flowgica, StudIA con gradiente IA, Impara ragionando! sulla stessa riga, 4 comandi operativi + divisorio + pillola tema Sole/Luna a destra e stato vuoto Neo-Bento', async () => {
     const root = document.getElementById('app')!;
     const engine = new MaieuticSessionEngine(
       new FakeInferencePort(),
@@ -287,13 +287,33 @@ describe('WorkspaceUI', () => {
 
     await mountWorkspaceUI(root, engine);
 
+    const headerMark = root.querySelector<SVGSVGElement>('.tm-brand [data-testid="flowgica-mark"]');
+    expect(headerMark).not.toBeNull();
+    expect(headerMark?.getAttribute('aria-hidden')).toBe('true');
+
     const titleEl = root.querySelector<HTMLElement>('.tm-title')!;
     expect(titleEl.textContent).toBe('StudIA');
+    expect(titleEl.querySelector('.tm-brand-ia')?.textContent).toBe('IA');
     expect(titleEl.querySelector('.tm-brand-i')?.textContent).toBe('I');
     expect(titleEl.querySelector('.tm-brand-a')?.textContent).toBe('A');
 
     const subtitleEl = root.querySelector<HTMLElement>('.tm-subtitle')!;
     expect(subtitleEl.textContent).toContain('Impara ragionando!');
+
+    const emptyState = root.querySelector<HTMLElement>('.tm-empty-state')!;
+    expect(emptyState).not.toBeNull();
+    expect(emptyState.querySelector('[data-testid="empty-flowgica-mark"]')).not.toBeNull();
+    expect(emptyState.querySelector('.tm-empty-kicker')?.textContent).toContain(
+      'Sessione maieutica · zero-data'
+    );
+    // Verifica ID gradienti isolati tra i due simboli a nodi nella stessa pagina
+    const headerGradIds = Array.from(headerMark!.querySelectorAll('[id]')).map((el) => el.id);
+    const emptyGradIds = Array.from(
+      emptyState.querySelectorAll('[data-testid="empty-flowgica-mark"] [id]')
+    ).map((el) => el.id);
+    expect(headerGradIds.length).toBeGreaterThan(0);
+    expect(emptyGradIds.length).toBeGreaterThan(0);
+    expect(headerGradIds.some((id) => emptyGradIds.includes(id))).toBe(false);
 
     const footnoteEl = root.querySelector<HTMLElement>('.tm-composer-footnote')!;
     expect(footnoteEl.textContent).toContain(
@@ -306,19 +326,28 @@ describe('WorkspaceUI', () => {
     const themeBtn = root.querySelector<HTMLButtonElement>('[data-testid="theme-toggle-btn"]')!;
     const newSessionBtn = root.querySelector<HTMLButtonElement>('[data-testid="new-session-btn"]')!;
     const connectionBtn = root.querySelector<HTMLButtonElement>('[data-testid="connection-toggle-btn"]')!;
+    const divider = toolbar.querySelector<HTMLElement>('.tm-toolbar-divider')!;
 
     const disclosureBanner = root.querySelector<HTMLElement>('[data-testid="aup-disclosure-banner"]')!;
     const connectionPanel = root.querySelector<HTMLElement>('[data-testid="connection-settings-panel"]')!;
     const leftSidebar = root.querySelector<HTMLElement>('[data-testid="left-panel-context"]')!;
 
-    // Verifica sequenza delle 5 icone raggruppate nella toolbar di destra
+    // Verifica sequenza: 4 pulsanti operativi + divisorio + pillola Sole/Luna all'estrema destra
+    expect(divider).not.toBeNull();
+    expect(divider.getAttribute('aria-hidden')).toBe('true');
     expect(Array.from(toolbar.children)).toEqual([
       sidebarBtn,
       topbarBtn,
-      themeBtn,
       newSessionBtn,
       connectionBtn,
+      divider,
+      themeBtn,
     ]);
+    expect(themeBtn.classList.contains('tm-theme-toggle')).toBe(true);
+    expect(themeBtn.querySelector('.tm-theme-slot-moon svg')).not.toBeNull();
+    expect(themeBtn.querySelector('.tm-theme-slot-sun svg')).not.toBeNull();
+    expect(themeBtn.querySelector('.tm-theme-label-to-dark')?.textContent).toBe('Passa al tema scuro');
+    expect(themeBtn.querySelector('.tm-theme-label-to-light')?.textContent).toBe('Passa al tema chiaro');
     expect(connectionBtn.querySelector('svg')).not.toBeNull();
     expect(connectionBtn.getAttribute('data-tooltip')).toBe('Mostra o nascondi le impostazioni');
     expect(connectionBtn.getAttribute('aria-label')).toBe('Mostra o nascondi le impostazioni');
@@ -1491,6 +1520,160 @@ describe('WorkspaceUI', () => {
     expect(MAIN_CSS).toMatch(/html\[data-font-scale="large"\]/);
     expect(MAIN_CSS).toMatch(/html\[data-font-scale="xlarge"\]/);
     expect(MAIN_CSS).toMatch(/\.tm-endpoint-input[\s\S]*?font-family:\s*var\(--tm-font-mono\)\s*!important/);
+  });
+
+  test('rileva prefers-color-scheme all\'avvio, aggiorna meta color-scheme con pillola a 2 stati e mantiene l\'override esclusivamente in RAM (zero localStorage)', async () => {
+    const localSetItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+    const localRemoveItemSpy = vi.spyOn(Storage.prototype, 'removeItem');
+    const originalMatchMedia = window.matchMedia;
+
+    let systemDark = true;
+    const listeners = new Set<(event: MediaQueryListEvent) => void>();
+    const mediaQueryList = {
+      get matches() {
+        return systemDark;
+      },
+      media: '(prefers-color-scheme: dark)',
+      onchange: null,
+      addEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+        listeners.add(cb);
+      },
+      removeEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+        listeners.delete(cb);
+      },
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => true,
+    } as unknown as MediaQueryList;
+
+    const triggerOsChange = (nextDark: boolean): void => {
+      systemDark = nextDark;
+      const evt = { matches: nextDark, media: '(prefers-color-scheme: dark)' } as MediaQueryListEvent;
+      listeners.forEach((cb) => cb(evt));
+    };
+
+    const meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    meta.content = 'light dark';
+    document.head.appendChild(meta);
+
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockReturnValue(mediaQueryList),
+    });
+
+    try {
+      const root = document.getElementById('app')!;
+      const engine = new MaieuticSessionEngine(
+        new FakeInferencePort(),
+        new FakeEnvironmentPort()
+      );
+
+      await mountWorkspaceUI(root, engine);
+
+      const themeBtn = root.querySelector<HTMLButtonElement>('[data-testid="theme-toggle-btn"]')!;
+
+      // 1. All'avvio segue prefers-color-scheme: dark senza scrivere in storage
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(meta.getAttribute('content')).toBe('light dark');
+      expect(themeBtn.dataset.activeTheme).toBe('dark');
+      expect(themeBtn.getAttribute('data-tooltip')).toBe('Passa al tema chiaro');
+
+      // 2. Senza override manuale, segue live il cambio di preferenza del sistema operativo
+      triggerOsChange(false);
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(meta.getAttribute('content')).toBe('light dark');
+      expect(themeBtn.dataset.activeTheme).toBe('light');
+      expect(themeBtn.getAttribute('data-tooltip')).toBe('Passa al tema scuro');
+
+      // 3. Clic manuale su OS chiaro -> fissa override 'dark' solo in RAM
+      themeBtn.click();
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(meta.getAttribute('content')).toBe('dark');
+      expect(themeBtn.dataset.activeTheme).toBe('dark');
+      expect(themeBtn.getAttribute('data-tooltip')).toBe('Passa al tema chiaro');
+
+      // 4. Cambi successivi del sistema operativo non cancellano l'override manuale fissato
+      triggerOsChange(true);
+      triggerOsChange(false);
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(meta.getAttribute('content')).toBe('dark');
+
+      // 5. Secondo clic (verso 'light', coincidente con OS corrente) -> rientra in modalità sistema
+      themeBtn.click();
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(meta.getAttribute('content')).toBe('light dark');
+      expect(themeBtn.dataset.activeTheme).toBe('light');
+
+      // 6. Ritornato in modalità sistema, segue di nuovo prefers-color-scheme
+      triggerOsChange(true);
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(meta.getAttribute('content')).toBe('light dark');
+
+      expect(localSetItemSpy).not.toHaveBeenCalled();
+      expect(localRemoveItemSpy).not.toHaveBeenCalled();
+    } finally {
+      meta.remove();
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+      localSetItemSpy.mockRestore();
+      localRemoveItemSpy.mockRestore();
+    }
+  });
+
+  test('adotta i font variable offline, la palette dual-theme Neo-Bento / Dev-Hub, le regole di accessibilità e protegge il tema ad alto contrasto UDL', async () => {
+    const indexHtml = readFileSync(resolve(__dirname, '../index.html'), 'utf-8');
+    expect(indexHtml).toMatch(/<meta\s+name="color-scheme"\s+content="light dark"/);
+    expect(indexHtml).toMatch(/<link\s+rel="icon"\s+type="image\/svg\+xml"\s+href="\.\/favicon\.svg"/);
+
+    // Font variable OFL offline auto-ospitati (compatibili base: './' e ADR-0004)
+    expect(MAIN_CSS).toMatch(/inter-var-v2\.woff2/);
+    expect(MAIN_CSS).toMatch(/inter-italic-var-v2\.woff2/);
+    expect(MAIN_CSS).toMatch(/jetbrains-mono-var-v2\.woff2/);
+    expect(MAIN_CSS).toMatch(/jetbrains-mono-italic-var-v2\.woff2/);
+    expect(MAIN_CSS).toMatch(/@fontsource\/atkinson-hyperlegible/);
+
+    // Dual-theme Neo-Bento (#f8f9fb) / Dev-Hub (#0b0f19) e color-scheme base
+    expect(MAIN_CSS).toMatch(/:root\s*\{[\s\S]*?color-scheme:\s*light dark;/);
+    expect(MAIN_CSS).toMatch(/--tm-canvas-bg:\s*#f8f9fb;/i);
+    expect(MAIN_CSS).toMatch(/--tm-canvas-bg:\s*#0b0f19;/i);
+    expect(MAIN_CSS).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)/);
+    expect(MAIN_CSS).toMatch(/@media\s*\(pointer:\s*coarse\)[\s\S]*?min-block-size:\s*44px/);
+    expect(MAIN_CSS).toMatch(/@media\s*\(forced-colors:\s*active\)/);
+    expect(MAIN_CSS).toMatch(
+      /html\.tm-high-readability-font[\s\S]*?text-transform:\s*none\s*!important/
+    );
+
+    // Verifica in DOM che html.tm-high-contrast azzeri griglia/bagliori/gradienti mantenendo contrasto netto
+    const root = document.getElementById('app')!;
+    const engine = new MaieuticSessionEngine(
+      new FakeInferencePort(),
+      new FakeEnvironmentPort()
+    );
+    await mountWorkspaceUI(root, engine);
+
+    const styleEl = document.createElement('style');
+    styleEl.textContent = MAIN_CSS;
+    document.head.appendChild(styleEl);
+
+    try {
+      document.documentElement.classList.add('tm-high-contrast');
+
+      const dialoguePanel = root.querySelector<HTMLElement>('.tm-panel-right')!;
+      const ctaBtn = root.querySelector<HTMLElement>('[data-testid="request-intervention-btn"]')!;
+      const brandIa = root.querySelector<HTMLElement>('.tm-brand-ia')!;
+
+      expect(window.getComputedStyle(dialoguePanel).backgroundImage).toBe('none');
+      expect(window.getComputedStyle(ctaBtn).backgroundImage).toBe('none');
+      expect(window.getComputedStyle(brandIa).backgroundImage).toBe('none');
+    } finally {
+      document.documentElement.classList.remove('tm-high-contrast');
+      styleEl.remove();
+    }
   });
 });
 

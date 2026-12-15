@@ -28,7 +28,7 @@ In conformità ai principi di **invariante di non-sostituzione** e **pre-impegno
 
 5. **Feedback visivo e ritmico differenziato sui pulsanti di azione**:
    I pulsanti di avvio intervento (`.tm-btn-cta`) e di inoltro prompt in chat (`.tm-send-fab`) adottano un duplice stato cromatico e ritmico:
-   - **Stato ordinario di disponibilità (invito maieutico)**: quando l'applicazione è in attesa dell'input dello studente ed abilitata (`:not([data-busy="true"]):not(:disabled)`), i controlli emettono una pulsazione lenta e distesa a bassa frequenza (periodo 3.2s, frequenza ~0.31 Hz) con alone sfumato nel blu istituzionale `--tm-brand-blue` (`#267eaa`) e micro-respirazione dell'icona a 2.4s.
+   - **Stato ordinario di disponibilità (invito maieutico)**: quando l'applicazione è in attesa dell'input dello studente ed abilitata (`:not([data-busy="true"]):not(:disabled)`), i controlli emettono una pulsazione lenta e distesa a bassa frequenza (periodo 3.2s, frequenza ~0.31 Hz) con alone sfumato nell'accento Flowgica `--tm-pulse-ring` (`#2563eb` in tema chiaro, `#38bdf8` in tema scuro; v. [ADR-0007](./0007-allineamento-visivo-flowgica-neo-bento-e-tema-in-ram.md)) e micro-respirazione dell'icona a 2.4s.
    - **Stato di elaborazione attiva (interruzione d'emergenza)**: durante l'elaborazione dell'intervento maieutico, i pulsanti assumono lo stato `data-busy="true"` ed eseguono un'animazione a impulsi ritmici rossi a frequenza più elevata (periodo 1.8s, frequenza ~0.56 Hz) per segnalare chiaramente allo studente l'inferenza in corso e la possibilità di interromperla istantaneamente.
    - Entrambe le animazioni sono automaticamente inibite tramite `@media (prefers-reduced-motion: reduce)` in ossequio ai requisiti di accessibilità didattica.
 
