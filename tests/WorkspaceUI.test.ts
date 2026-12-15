@@ -278,7 +278,7 @@ describe('WorkspaceUI', () => {
     expect(tutorTurnElBefore.querySelector('[data-testid="copy-turn-btn"]')).not.toBeNull();
   });
 
-  test('razionalizza la UI con simbolo a nodi Flowgica, StudIA con gradiente IA, Impara ragionando! sulla stessa riga, 4 comandi operativi + divisorio + pillola tema Sole/Luna a destra e stato vuoto Neo-Bento', async () => {
+  test('razionalizza la UI con simbolo a nodi Flowgica, StudIA con gradiente IA, Impara ragionando! sulla stessa riga, 4 comandi operativi + divisorio + pillola tema sole/luna a destra e stato vuoto Neo-Bento', async () => {
     const root = document.getElementById('app')!;
     const engine = new MaieuticSessionEngine(
       new FakeInferencePort(),
@@ -332,7 +332,7 @@ describe('WorkspaceUI', () => {
     const connectionPanel = root.querySelector<HTMLElement>('[data-testid="connection-settings-panel"]')!;
     const leftSidebar = root.querySelector<HTMLElement>('[data-testid="left-panel-context"]')!;
 
-    // Verifica sequenza: 4 pulsanti operativi + divisorio + pillola Sole/Luna all'estrema destra
+    // Verifica sequenza: 4 pulsanti operativi + divisorio + pillola sole/luna all'estrema destra
     expect(divider).not.toBeNull();
     expect(divider.getAttribute('aria-hidden')).toBe('true');
     expect(Array.from(toolbar.children)).toEqual([
@@ -1666,10 +1666,27 @@ describe('WorkspaceUI', () => {
       const dialoguePanel = root.querySelector<HTMLElement>('.tm-panel-right')!;
       const ctaBtn = root.querySelector<HTMLElement>('[data-testid="request-intervention-btn"]')!;
       const brandIa = root.querySelector<HTMLElement>('.tm-brand-ia')!;
+      const activityCard = root.querySelector<HTMLElement>('[data-testid="activity-context-panel"]')!;
+      const statusBox = root.querySelector<HTMLElement>('[data-testid="connection-status-badge"]')!;
 
       expect(window.getComputedStyle(dialoguePanel).backgroundImage).toBe('none');
       expect(window.getComputedStyle(ctaBtn).backgroundImage).toBe('none');
       expect(window.getComputedStyle(brandIa).backgroundImage).toBe('none');
+      expect(window.getComputedStyle(activityCard).borderWidth).toBe('2px');
+      expect(window.getComputedStyle(statusBox).borderWidth).toBe('2px');
+      expect(statusBox.querySelector('.tm-status-state')?.textContent).toBe('Connesso');
+
+      // Verifica contrasto pulsanti data-busy="true", rimozione gradiente shimmer e focus #ffff00 sul compositore
+      ctaBtn.dataset.busy = 'true';
+      expect(window.getComputedStyle(ctaBtn).color).toBe('rgb(255, 255, 255)');
+      const shimmerBar = document.createElement('span');
+      shimmerBar.className = 'tm-shimmer-bar';
+      root.appendChild(shimmerBar);
+      expect(window.getComputedStyle(shimmerBar).backgroundImage).toBe('none');
+      shimmerBar.remove();
+      expect(MAIN_CSS).toMatch(
+        /html\.tm-high-contrast\s+\.tm-composer:focus-within[\s\S]*?#ffff00\s*!important/
+      );
     } finally {
       document.documentElement.classList.remove('tm-high-contrast');
       styleEl.remove();

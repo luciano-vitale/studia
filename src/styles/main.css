@@ -92,9 +92,7 @@
   --tm-brand-gradient: linear-gradient(90deg, #2563eb 0%, #7c3aed 100%);
   --tm-pulse-ring: rgba(37, 99, 235, 0.42);
   --tm-pulse-ring-end: rgba(37, 99, 235, 0);
-  --tm-cyan: #0284c7;
   --tm-cyan-tint: #e0f2fe;
-  --tm-purple: #7c3aed;
 
   /* Bolla studente e pillole */
   --tm-student-bubble-bg: #ffffff;
@@ -195,9 +193,7 @@
     --tm-brand-gradient: linear-gradient(90deg, #38bdf8 0%, #a78bfa 100%);
     --tm-pulse-ring: rgba(56, 189, 248, 0.45);
     --tm-pulse-ring-end: rgba(56, 189, 248, 0);
-    --tm-cyan: #38bdf8;
     --tm-cyan-tint: rgba(56, 189, 248, 0.14);
-    --tm-purple: #a78bfa;
 
     --tm-student-bubble-bg: #121929;
     --tm-student-bubble-text: #f1f5f9;
@@ -268,9 +264,7 @@
   --tm-brand-gradient: linear-gradient(90deg, #38bdf8 0%, #a78bfa 100%);
   --tm-pulse-ring: rgba(56, 189, 248, 0.45);
   --tm-pulse-ring-end: rgba(56, 189, 248, 0);
-  --tm-cyan: #38bdf8;
   --tm-cyan-tint: rgba(56, 189, 248, 0.14);
-  --tm-purple: #a78bfa;
 
   --tm-student-bubble-bg: #121929;
   --tm-student-bubble-text: #f1f5f9;
@@ -560,7 +554,7 @@ summary:focus-visible,
   flex-shrink: 0;
 }
 
-/* Pillola compatta 2 stati (Luna / Sole) allineata a flowgica-portal */
+/* Pillola compatta 2 stati (luna / sole) allineata a flowgica-portal */
 .tm-theme-toggle {
   position: relative;
   display: inline-flex;
@@ -590,7 +584,7 @@ summary:focus-visible,
   color: var(--tm-text-muted);
 }
 
-/* Stato chiaro (default): Sole evidenziato, label attiva «Passa al tema scuro» */
+/* Stato chiaro (default): sole evidenziato, etichetta attiva «Passa al tema scuro» */
 .tm-theme-label-to-light {
   display: none;
 }
@@ -652,45 +646,12 @@ summary:focus-visible,
   box-shadow: 0 1px 4px rgba(2, 6, 23, 0.55);
 }
 
-/* Status Pill con LED semantico */
-.tm-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 500;
-  background: transparent;
-  border: 1px solid var(--tm-border);
-  color: var(--tm-text-muted);
-}
-
+/* Indicatore LED stato connessione */
 .tm-led {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
   background-color: var(--tm-text-muted);
-}
-
-.tm-status-pill[data-status="online"] {
-  color: var(--tm-online-text);
-  border-color: var(--tm-online-border);
-  background-color: var(--tm-online-bg);
-}
-
-.tm-status-pill[data-status="online"] .tm-led {
-  background-color: var(--tm-online);
-}
-
-.tm-status-pill[data-status="offline"] {
-  color: var(--tm-danger-text);
-  border-color: var(--tm-danger-border);
-  background-color: var(--tm-danger-bg);
-}
-
-.tm-status-pill[data-status="offline"] .tm-led {
-  background-color: var(--tm-danger);
 }
 
 .tm-endpoint-form {
@@ -863,10 +824,40 @@ summary:focus-visible,
 }
 
 /* --------------------------------------------------------------------------
-   Banner semantici (grammatica BancoPrompt: filetto sinistro 3px + WCAG AA)
+   Banner semantici (grammatica semantica a filetto sinistro 3px + WCAG AA)
    -------------------------------------------------------------------------- */
+.tm-semantic-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-family: var(--tm-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.tm-semantic-badge-warning {
+  background-color: var(--tm-warning-bg);
+  border-color: var(--tm-warning-border);
+  color: var(--tm-warning-text);
+}
+
+.tm-semantic-badge-danger {
+  background-color: var(--tm-danger-bg);
+  border-color: var(--tm-danger-border);
+  color: var(--tm-danger-text);
+}
+
 .tm-feedback-banner {
   flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
   margin: 0.7rem 1.25rem 0;
   padding: 0.65rem 0.95rem;
   background-color: var(--tm-surface);
@@ -879,7 +870,12 @@ summary:focus-visible,
   font-weight: 500;
 }
 
+.tm-feedback-message {
+  color: var(--tm-text);
+}
+
 .tm-zero-data-banner {
+  display: block;
   background-color: var(--tm-surface);
   border: 1px solid var(--tm-danger-border);
   border-left: 3px solid var(--tm-danger);
@@ -894,6 +890,10 @@ summary:focus-visible,
 }
 
 .tm-zero-data-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.94rem;
   color: var(--tm-danger-text);
 }
@@ -1057,7 +1057,7 @@ summary:focus-visible,
 }
 
 /* --------------------------------------------------------------------------
-   Workspace a 3 pannelli (Sidebar sinistra + Canvas dialogo + Impostazioni)
+   Workspace a 3 pannelli (sidebar sinistra, canvas dialogo e impostazioni)
    -------------------------------------------------------------------------- */
 .tm-workspace {
   flex: 1 1 0%;
@@ -1128,15 +1128,6 @@ summary:focus-visible,
   gap: 1rem;
 }
 
-.tm-panel-settings .tm-status-pill {
-  width: 100%;
-  box-sizing: border-box;
-  justify-content: flex-start;
-  white-space: normal;
-  line-height: 1.35;
-  padding: 0.45rem 0.65rem;
-}
-
 .tm-status-row {
   display: flex;
   align-items: center;
@@ -1149,9 +1140,9 @@ summary:focus-visible,
   min-width: 0;
   display: block;
   font-family: inherit;
-  font-size: 0.88rem;
-  line-height: 1.38;
-  padding: 0.48rem 0.7rem;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  padding: 0.52rem 0.7rem;
   border: 1px solid var(--tm-border-strong);
   border-left: 3px solid var(--tm-border-control);
   border-radius: var(--tm-radius-sm);
@@ -1162,17 +1153,57 @@ summary:focus-visible,
 }
 
 .tm-status-box[data-status="online"] {
+  background-color: var(--tm-online-bg);
   border-color: var(--tm-online-border);
   border-left-color: var(--tm-online);
+  color: var(--tm-online-text);
 }
 
 .tm-status-box[data-status="offline"] {
+  background-color: var(--tm-danger-bg);
   border-color: var(--tm-danger-border);
   border-left-color: var(--tm-danger);
+  color: var(--tm-danger-text);
 }
 
 .tm-status-box .tm-status-text {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.tm-status-state {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--tm-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--tm-border-strong);
+  background-color: var(--tm-surface);
+  color: var(--tm-text-secondary);
+}
+
+.tm-status-box[data-status="online"] .tm-status-state {
+  border-color: var(--tm-online-border);
+  color: var(--tm-online-text);
+}
+
+.tm-status-box[data-status="offline"] .tm-status-state {
+  border-color: var(--tm-danger-border);
+  color: var(--tm-danger-text);
+}
+
+.tm-status-sep {
+  opacity: 0.55;
+}
+
+.tm-status-mode {
+  font-size: 0.84rem;
 }
 
 .tm-status-row .tm-led {
@@ -1267,7 +1298,7 @@ summary:focus-visible,
 }
 
 /* --------------------------------------------------------------------------
-   Card Contesto dell'attività e controllo segmentato livello didattico AUP
+   Card del contesto dell'attività e controllo segmentato del livello didattico AUP
    -------------------------------------------------------------------------- */
 .tm-activity-context-panel {
   display: flex;
@@ -1375,7 +1406,7 @@ summary:focus-visible,
   font-weight: 600;
 }
 
-/* Avviso in-turn del guardrail anti-soluzione (grammatica BancoPrompt) */
+/* Avviso in-turn del guardrail anti-soluzione (grammatica semantica a filetto sinistro) */
 .tm-turn-guardrail-notice {
   display: flex;
   flex-wrap: wrap;
@@ -1511,6 +1542,7 @@ summary:focus-visible,
 .tm-btn-cta[data-busy="true"] {
   background-color: var(--tm-danger-cta);
   background-image: none;
+  color: #ffffff;
   box-shadow: none;
 }
 
@@ -2095,9 +2127,8 @@ summary:focus-visible,
 
 .tm-composer:focus-within {
   border-color: var(--tm-accent);
-  box-shadow:
-    var(--tm-composer-shadow),
-    0 0 0 3px color-mix(in srgb, var(--tm-accent) 18%, transparent);
+  outline: 2px solid var(--tm-accent);
+  outline-offset: 2px;
 }
 
 .tm-composer-input {
@@ -2153,6 +2184,7 @@ summary:focus-visible,
 .tm-send-fab[data-busy="true"] {
   background-color: var(--tm-danger-cta);
   background-image: none;
+  color: #ffffff;
   box-shadow: none;
 }
 
@@ -2408,6 +2440,8 @@ summary:focus-visible,
   .tm-empty-state,
   .tm-aup-badge,
   .tm-guardrail-pill,
+  .tm-semantic-badge,
+  .tm-status-state,
   .tm-pill {
     border: 1px solid CanvasText;
   }
@@ -2458,9 +2492,13 @@ html.tm-high-readability-font input:not(.tm-endpoint-input) {
 /* Inibizione del tutto maiuscolo in modalità alta leggibilità o spaziatura aumentata */
 html.tm-high-readability-font .tm-aup-badge,
 html.tm-high-readability-font .tm-guardrail-pill,
+html.tm-high-readability-font .tm-semantic-badge,
+html.tm-high-readability-font .tm-status-state,
 html.tm-high-readability-font .tm-empty-kicker,
 html.tm-expanded-spacing .tm-aup-badge,
 html.tm-expanded-spacing .tm-guardrail-pill,
+html.tm-expanded-spacing .tm-semantic-badge,
+html.tm-expanded-spacing .tm-status-state,
 html.tm-expanded-spacing .tm-empty-kicker {
   text-transform: none !important;
   letter-spacing: normal !important;
@@ -2539,6 +2577,8 @@ html.tm-high-contrast {
   --tm-pill-border: #ffffff !important;
   --tm-pill-text: #ffffff !important;
   --tm-danger: #ff4d4d !important;
+  --tm-danger-cta: #b91c1c !important;
+  --tm-danger-cta-hover: #991b1b !important;
   --tm-danger-bg: #1f0505 !important;
   --tm-danger-border: #ff4d4d !important;
   --tm-danger-text: #fecaca !important;
@@ -2564,6 +2604,17 @@ html.tm-high-contrast .tm-precommitment-card,
 html.tm-high-contrast .tm-udl-panel,
 html.tm-high-contrast .tm-stats-box {
   background-image: none !important;
+}
+
+html.tm-high-contrast .tm-shimmer-bar {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html.tm-high-contrast .tm-btn-cta[data-busy="true"],
+html.tm-high-contrast .tm-send-fab[data-busy="true"] {
+  background-color: var(--tm-danger-cta) !important;
+  color: #ffffff !important;
 }
 
 html.tm-high-contrast .tm-brand-ia {
@@ -2600,6 +2651,14 @@ html.tm-high-contrast .tm-turn-action-badge,
 html.tm-high-contrast .tm-icon-btn,
 html.tm-high-contrast .tm-theme-toggle,
 html.tm-high-contrast .tm-empty-state,
+html.tm-high-contrast .tm-activity-context-panel,
+html.tm-high-contrast .tm-precommitment-card,
+html.tm-high-contrast .tm-udl-panel,
+html.tm-high-contrast .tm-stats-box,
+html.tm-high-contrast .tm-status-box,
+html.tm-high-contrast .tm-reasoning-block,
+html.tm-high-contrast .tm-reasoning-ephemeral-box,
+html.tm-high-contrast .tm-table-wrapper,
 html.tm-high-contrast .tm-aup-btn,
 html.tm-high-contrast .tm-btn-cta,
 html.tm-high-contrast .tm-send-fab,
@@ -2611,4 +2670,13 @@ html.tm-high-contrast .tm-turn-guardrail-notice {
   border-style: solid !important;
   border-width: 2px !important;
   border-color: #ffffff !important;
+}
+
+html.tm-high-contrast .tm-composer:focus-within,
+html.tm-high-contrast .tm-input:focus-visible,
+html.tm-high-contrast .tm-select:focus-visible,
+html.tm-high-contrast .tm-textarea:focus-visible {
+  border-color: #ffff00 !important;
+  outline: 2px solid #ffff00 !important;
+  outline-offset: 2px !important;
 }

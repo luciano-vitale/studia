@@ -27,8 +27,5 @@ export function computeNextThemeState(
 ): ThemeState {
   const current = override ?? system;
   const target: EffectiveTheme = current === 'dark' ? 'light' : 'dark';
-  if (target === system) {
-    return { override: null, effective: system, metaContent: 'light dark' };
-  }
-  return { override: target, effective: target, metaContent: target };
+  return resolveThemeState(target === system ? null : target, system);
 }

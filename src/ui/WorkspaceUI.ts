@@ -16,6 +16,7 @@ import {
   resolveThemeState,
   type EffectiveTheme,
   type ThemeOverride,
+  type ThemeState,
 } from './themeState';
 
 const STAGE_DIGIT_PATHS: Record<MaieuticStage, string> = {
@@ -70,21 +71,24 @@ const IT_DECIMAL_FORMATTER = new Intl.NumberFormat('it-IT', {
   maximumFractionDigits: 1,
 });
 
-function formatConnectionBadgeText(snapshot: MaieuticSessionSnapshot): string {
+function formatConnectionParts(snapshot: MaieuticSessionSnapshot): {
+  statusLabel: string;
+  modeLabel: string;
+} {
   const modeLabel =
     snapshot.connectionMode === 'loopback'
       ? 'Modalità Standalone Loopback'
       : 'Modalità endpoint LAN';
 
   if (snapshot.connectionStatus === 'online') {
-    return `Connesso • ${modeLabel}`;
+    return { statusLabel: 'Connesso', modeLabel };
   }
 
   if (snapshot.connectionStatus === 'offline') {
-    return `Offline • ${modeLabel}`;
+    return { statusLabel: 'Offline', modeLabel };
   }
 
-  return `Verifica in corso • ${modeLabel}`;
+  return { statusLabel: 'Verifica in corso', modeLabel };
 }
 
 function formatTokensCompact(tokens: number): string {
@@ -1041,8 +1045,9 @@ export async function mountWorkspaceUI(
 
   const colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
 
-  function applyThemeState(): void {
-    const state = resolveThemeState(themeOverride, getSystemTheme());
+  function applyThemeState(
+    state: ThemeState = resolveThemeState(themeOverride, getSystemTheme())
+  ): void {
     document.documentElement.dataset.theme = state.effective;
     if (colorSchemeMeta) {
       colorSchemeMeta.setAttribute('content', state.metaContent);
@@ -1059,7 +1064,7 @@ export async function mountWorkspaceUI(
   themeToggleBtn.addEventListener('click', () => {
     const next = computeNextThemeState(themeOverride, getSystemTheme());
     themeOverride = next.override;
-    applyThemeState();
+    applyThemeState(next);
   });
 
   if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
@@ -1072,11 +1077,14 @@ export async function mountWorkspaceUI(
   function showFeedback(message: string | null): void {
     if (!message) {
       feedbackBanner.hidden = true;
-      feedbackBanner.textContent = '';
+      feedbackBanner.innerHTML = '';
       return;
     }
     feedbackBanner.hidden = false;
-    feedbackBanner.textContent = message;
+    feedbackBanner.innerHTML = `
+      <span class="tm-semantic-badge tm-semantic-badge-warning">Avviso</span>
+      <span class="tm-feedback-message">${escapeHtml(message)}</span>
+    `;
   }
 
   function showZeroDataAlert(
@@ -1134,6 +1142,7 @@ export async function mountWorkspaceUI(
     zeroDataAlert.innerHTML = `
       <div class="tm-zero-data-content">
         <div class="tm-zero-data-header">
+          <span class="tm-semantic-badge tm-semantic-badge-danger">Blocco preventivo</span>
           <strong>Guardrail zero-data pre-invio (AUP-IA §4.1, §6.1, PUIA §4, CU-12)</strong>
         </div>
         <p class="tm-zero-data-lead">
@@ -1311,7 +1320,8 @@ export async function mountWorkspaceUI(
   }
 
   function renderHeaderState(snapshot: MaieuticSessionSnapshot): void {
-    badgeTextEl.textContent = formatConnectionBadgeText(snapshot);
+    const { statusLabel, modeLabel } = formatConnectionParts(snapshot);
+    badgeTextEl.innerHTML = `<span class="tm-status-state">${escapeHtml(statusLabel)}</span><span class="tm-status-sep"> • </span><span class="tm-status-mode">${escapeHtml(modeLabel)}</span>`;
     badgeEl.dataset.status = snapshot.connectionStatus;
     badgeEl.dataset.mode = snapshot.connectionMode;
     const ledEl = container.querySelector<HTMLElement>('.tm-status-row .tm-led');
